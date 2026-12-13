@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>背景ズーム / BackZoom — プロの望遠ズームを、アプリで。</title>
+<meta name="description" content="写真の人物をAIで切り抜き、背景だけを望遠レンズのように引き寄せるiPhoneアプリ。富士山もお城も、すぐ後ろに。" />
+<meta property="og:title" content="背景ズーム — プロの望遠ズームを、アプリで。" />
+<meta property="og:description" content="人はそのまま、背景だけぐっと引き寄せる。レンズの圧縮効果をスマホの写真で。" />
+<meta property="og:image" content="https://hideto0926.github.io/backzoom/assets/og.jpg" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="assets/icon.png" />
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+<style>
+:root{--bg:#0a0a0b;--panel:#151517;--line:rgba(255,255,255,.09);--ink:#f2f2f2;--muted:#9a9a9f;--amber:#ffb020;--amber2:#f27314}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.lang-en{display:none}
+html[lang=en] .lang-ja{display:none}
+html[lang=en] .lang-en{display:revert}
+header.top{position:fixed;inset:0 0 auto 0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;background:linear-gradient(#0a0a0bdd,#0a0a0b00)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.18em;font-size:14px}
+.brand i{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.langbtn{border:1px solid var(--line);background:#ffffff0d;color:var(--ink);border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer}
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+.hero-fallback{position:absolute;inset:0;display:grid;place-items:center}
+.hero-fallback img{width:min(44vw,260px);border-radius:22%;opacity:.9}
+.hero .copy{position:relative;text-align:center;padding:0 20px;margin-top:38vh}
+.kicker{color:var(--amber);font-weight:800;letter-spacing:.2em;font-size:13px;text-transform:uppercase}
+h1{font-size:clamp(34px,6.4vw,72px);line-height:1.15;font-weight:900;margin:12px 0 14px}
+h1 em{font-style:normal;color:var(--amber)}
+.lead{color:var(--muted);font-size:clamp(15px,2vw,19px)}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:14px 26px;border-radius:99px;background:linear-gradient(var(--amber),var(--amber2));color:#000;font-weight:800;text-decoration:none;box-shadow:0 8px 30px #ffb02055}
+.cta.soon{background:#ffffff14;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+section{max-width:1100px;margin:0 auto;padding:90px 22px}
+h2{font-size:clamp(26px,4vw,40px);line-height:1.25;font-weight:900;margin:8px 0 18px}
+.sub{color:var(--muted);max-width:720px}
+video.header{width:100%;border-radius:18px;border:1px solid var(--line);margin-top:28px;display:block}
+.ba-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:30px}
+.ba{position:relative;aspect-ratio:3/4;border-radius:16px;overflow:hidden;border:1px solid var(--line);cursor:ew-resize;user-select:none;touch-action:pan-y}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.ba .after{clip-path:inset(0 0 0 var(--x,50%))}
+.ba .bar{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;background:var(--amber);box-shadow:0 0 12px var(--amber)}
+.ba .bar::after{content:"⇆";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:var(--amber);color:#000;display:grid;place-items:center;font-weight:900}
+.tag{position:absolute;bottom:10px;padding:3px 10px;border-radius:99px;font:700 12px ui-monospace,Menlo,monospace}
+.tag.b{left:10px;background:#000a;color:#fff}.tag.a{right:10px;background:var(--amber);color:#000}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:30px}
+.card{background:linear-gradient(#1d1d20,#141416);border:1px solid var(--line);border-radius:20px;padding:24px}
+.card .n{width:30px;height:30px;border-radius:50%;background:var(--amber);color:#000;font-weight:900;display:grid;place-items:center;margin-bottom:12px}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{color:var(--muted);font-size:15px}
+.lenses{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.lenses span{font:700 14px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:12px;padding:8px 14px;background:#ffffff08}
+.lenses span.on{border-color:var(--amber);color:var(--amber)}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:28px}
+.price .card b{font-size:28px;color:var(--amber)}
+footer{border-top:1px solid var(--line);padding:40px 22px 60px;text-align:center;color:var(--muted);font-size:14px}
+footer a{margin:0 10px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><i></i>BACKZOOM</div>
+  <button class="langbtn" id="langbtn" type="button">English</button>
+</header>
+
+<div class="hero">
+  <div class="hero-fallback" id="fallback"><img src="assets/icon.png" alt="" /></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="copy">
+    <div class="kicker"><span class="lang-ja">背景ズーム</span><span class="lang-en">BackZoom for iPhone</span></div>
+    <h1><span class="lang-ja">プロの望遠ズームを、<br><em>アプリで。</em></span><span class="lang-en">Pro telephoto zoom,<br><em>in an app.</em></span></h1>
+    <p class="lead"><span class="lang-ja">人はそのまま。背景だけ、ぐっと引き寄せる。</span><span class="lang-en">People stay the same. Only the background comes closer.</span></p>
+    <a class="cta soon" href="#price"><span class="lang-ja">App Store で近日公開</span><span class="lang-en">Coming soon to the App Store</span></a>
+  </div>
+</div>
+
+<section class="reveal">
+  <div class="kicker"><span class="lang-ja">こんなこと、ありませんか？</span><span class="lang-en">Sound familiar?</span></div>
+  <h2><span class="lang-ja">顔ばかり大きくて、山もお城も豆粒。</span><span class="lang-en">Big faces. Tiny mountains.</span></h2>
+  <p class="sub"><span class="lang-ja">スマホの広角レンズで人を大きく撮ると、背景の富士山やお城、ツリーは小さく遠くに写ります。プロは「人から離れて望遠で撮る」ことで、背景を大きく引き寄せます。背景ズームは、その写りを撮ったあとの写真で再現します。</span><span class="lang-en">Phone wide-angle lenses make people big and push the mountain, the castle or the tree far away. Pros step back and shoot with a telephoto lens to pull the background in. BackZoom recreates that look on photos you've already taken.</span></p>
+  <video class="header" src="assets/header_ja.mp4" poster="assets/header_ja.jpg" autoplay muted loop playsinline></video>
+</section>
+
+<section class="reveal" id="compare">
+  <div class="kicker"><span class="lang-ja">ドラッグで見比べ</span><span class="lang-en">Drag to compare</span></div>
+  <h2><span class="lang-ja">左が元の写真、右が背景ズーム。</span><span class="lang-en">Left: original. Right: BackZoom.</span></h2>
+  <div class="ba-grid">
+    <div class="ba"><img src="assets/fuji_before.jpg" alt="" /><img class="after" src="assets/fuji_after.jpg" alt="" /><div class="bar"></div><span class="tag b">24mm</span><span class="tag a">85mm</span></div>
+    <div class="ba"><img src="assets/castle_before.jpg" alt="" /><img class="after" src="assets/castle_after.jpg" alt="" /><div class="bar"></div><span class="tag b">24mm</span><span class="tag a">70mm</span></div>
+    <div class="ba"><img src="assets/tree_before.jpg" alt="" /><img class="after" src="assets/tree_after.jpg" alt="" /><div class="bar"></div><span class="tag b">24mm</span><span class="tag a">70mm</span></div>
+    <div class="ba"><img src="assets/tower_before.jpg" alt="" /><img class="after" src="assets/tower_after.jpg" alt="" /><div class="bar"></div><span class="tag b">24mm</span><span class="tag a">50mm</span></div>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="kicker"><span class="lang-ja">しくみ</span><span class="lang-en">How it works</span></div>
+  <h2><span class="lang-ja">AIが人を切り抜き、背景だけを寄せる。</span><span class="lang-en">AI cuts out the people and pulls in the background.</span></h2>
+  <div class="steps">
+    <div class="card"><div class="n">1</div><h3><span class="lang-ja">人物を切り抜く</span><span class="lang-en">Cut out people</span></h3><p><span class="lang-ja">手前の人やグループを自動で切り抜き、背景と分けます。</span><span class="lang-en">People and groups in front are separated from the background automatically.</span></p></div>
+    <div class="card"><div class="n">2</div><h3><span class="lang-ja">レンズを選ぶ</span><span class="lang-en">Pick a lens</span></h3><p><span class="lang-ja">24mm〜600mm の交換レンズから選ぶと、下がって撮ったときの背景の大きさとボケを計算します。</span><span class="lang-en">Choose from 24–600mm. The app calculates how large and how soft the background would be if you had stepped back.</span></p></div>
+    <div class="card"><div class="n">3</div><h3><span class="lang-ja">重ね直す</span><span class="lang-en">Recompose</span></h3><p><span class="lang-ja">拡大した背景に人を重ね直し、AI超解像で精細に仕上げます。</span><span class="lang-en">People are placed back on the magnified background, sharpened with on-device AI super resolution.</span></p></div>
+  </div>
+  <div class="lenses"><span>24</span><span>35</span><span>50</span><span class="on">85</span><span>135</span><span>200</span><span>300</span><span>400</span><span>600</span></div>
+</section>
+
+<section class="reveal">
+  <div class="kicker"><span class="lang-ja">できること</span><span class="lang-en">Features</span></div>
+  <h2><span class="lang-ja">カメラ好きに、ちゃんと応える。</span><span class="lang-en">Made for people who love cameras.</span></h2>
+  <div class="steps">
+    <div class="card"><h3><span class="lang-ja">主役をタップ</span><span class="lang-en">Tap your subject</span></h3><p><span class="lang-ja">山頂やタワーをタップすると、そこを中心に引き寄せます。ドラッグで位置も調整。</span><span class="lang-en">Tap the peak or the tower to zoom around it. Drag to fine-tune the position.</span></p></div>
+    <div class="card"><h3><span class="lang-ja">距離と絞り</span><span class="lang-en">Distance & aperture</span></h3><p><span class="lang-ja">ツリー・ビル・山から背景の距離を選び、f/1.4〜f/16 でボケも再現。</span><span class="lang-en">Set the background distance (tree, city, mountain) and the aperture from f/1.4 to f/16.</span></p></div>
+    <div class="card"><h3><span class="lang-ja">比較画像を保存</span><span class="lang-en">Save comparisons</span></h3><p><span class="lang-ja">ビフォーアフターを左右に並べた画像を1タップで。SNSにそのまま。</span><span class="lang-en">Save a side-by-side before/after in one tap, ready for social media.</span></p></div>
+    <div class="card"><h3><span class="lang-ja">おまかせで選ぶ</span><span class="lang-en">Auto Pick</span></h3><p><span class="lang-ja">写真ライブラリから、効果が映える写真を自動で探します。</span><span class="lang-en">Finds the photos in your library that will benefit the most.</span></p></div>
+  </div>
+</section>
+
+<section class="reveal" id="price">
+  <div class="kicker"><span class="lang-ja">料金</span><span class="lang-en">Pricing</span></div>
+  <h2><span class="lang-ja">無料ではじめて、気に入ったら100円。</span><span class="lang-en">Start free. Unlock forever for a small one-time fee.</span></h2>
+  <div class="price">
+    <div class="card"><h3><span class="lang-ja">無料</span><span class="lang-en">Free</span></h3><b>¥0</b><p><span class="lang-ja">保存は3回まで。広告を1回見るごとに3回追加できます。</span><span class="lang-en">3 saves included. Watch an ad to add 3 more.</span></p></div>
+    <div class="card"><h3><span class="lang-ja">プロ版（買い切り）</span><span class="lang-en">Pro (one-time)</span></h3><b>¥100</b><p><span class="lang-ja">保存も比較画像も、ずっと無制限。広告なし。</span><span class="lang-en">Unlimited saves and comparisons, forever. No ads.</span></p></div>
+  </div>
+  <p class="sub" style="margin-top:22px"><span class="lang-ja">写真の処理はすべて端末の中で行い、外部には送りません。</span><span class="lang-en">All photo processing happens on your device. Nothing is uploaded.</span></p>
+</section>
+
+<footer>
+  <div><a href="privacy.html"><span class="lang-ja">プライバシーポリシー</span><span class="lang-en">Privacy Policy</span></a><a href="https://hideto0926.github.io/"><span class="lang-ja">ほかのアプリ</span><span class="lang-en">More apps</span></a><a href="mailto:hideto0926@gmail.com"><span class="lang-ja">お問い合わせ</span><span class="lang-en">Contact</span></a></div>
+  <p style="margin-top:14px">© 2026 HIDEAKI</p>
+</footer>
+
+<script>
+// 言語：?lang=en か、ブラウザが日本語以外なら英語
+const qs = new URLSearchParams(location.search).get('lang');
+let lang = qs || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en');
+const btn = document.getElementById('langbtn');
+function setLang(l){ lang = l; document.documentElement.lang = l; btn.textContent = l === 'ja' ? 'English' : '日本語'; }
+btn.onclick = () => setLang(lang === 'ja' ? 'en' : 'ja');
+setLang(lang);
+// 前後の見比べ
+document.querySelectorAll('.ba').forEach(el => {
+  const set = e => { const r = el.getBoundingClientRect(); const x = Math.min(1, Math.max(0, ((e.touches ? e.touches[0].clientX : e.clientX) - r.left) / r.width)); el.style.setProperty('--x', (x * 100) + '%'); };
+  let down = false;
+  el.addEventListener('pointerdown', e => { down = true; set(e); el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (down) set(e); });
+  el.addEventListener('pointerup', () => down = false);
+  // 最初に少し動かして、見比べられることを伝える
+  let t0 = null; const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting && !t0) { t0 = performance.now(); const tick = now => { const k = Math.min(1, (now - t0) / 1600); el.style.setProperty('--x', (50 + 35 * Math.sin(k * Math.PI)) + '%'); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); } }), {threshold: .6});
+  io.observe(el);
+});
+// ふわっと出す
+const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }), {threshold: .15});
+document.querySelectorAll('.reveal').forEach(e => ro.observe(e));
+</script>
+<script type="module">
+// ヒーロー：交換レンズの鏡筒が、スクロールに合わせて伸びる（望遠へ）
+import * as THREE from 'three';
+const canvas = document.getElementById('gl');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true}); } catch (e) { renderer = null; }
+if (renderer) {
+  document.getElementById('fallback').style.display = 'none';
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  cam.position.set(4.2, 2.2, 5.4); cam.lookAt(0, 0.2, 0.4);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 5, 4); scene.add(key);
+  const rim = new THREE.PointLight(0xffa040, 40, 20); rim.position.set(-3, 1.5, -2); scene.add(rim);
+  const root = new THREE.Group(); root.position.y = 0.9; scene.add(root);
+  const mat = (c, m, r) => new THREE.MeshStandardMaterial({color: c, metalness: m, roughness: r});
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.92, 0.5), mat(0x161618, 0.2, 0.7)); root.add(body);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.14, 0.52), mat(0x34353a, 0.85, 0.3)); top.position.y = 0.44; root.add(top);
+  const hump = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.46), mat(0x34353a, 0.85, 0.3)); hump.position.set(0.06, 0.6, -0.02); root.add(hump);
+  const grip = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.86, 0.3), mat(0x141416, 0.1, 0.8)); grip.position.set(-0.6, -0.02, 0.28); root.add(grip);
+  const shutter = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.06, 32), mat(0xcccccc, 1, 0.2)); shutter.position.set(-0.58, 0.58, 0.14); root.add(shutter);
+  const mount = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.05, 64), mat(0xc8c8c8, 1, 0.22)); mount.rotation.x = Math.PI / 2; mount.position.set(0.08, -0.04, 0.27); root.add(mount);
+  // 鏡筒
+  const lens = new THREE.Group(); lens.position.set(0.08, -0.04, 0.29); root.add(lens);
+  const barrelMat = mat(0x121214, 0.35, 0.45);
+  const seg = (rt, rb, h, m) => { const g = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, 64), m); g.rotation.x = Math.PI / 2; lens.add(g); return g; };
+  const base = seg(0.31, 0.31, 1, mat(0xbdbdbd, 1, 0.25));
+  const focus = seg(0.33, 0.33, 1, mat(0x0d0d0e, 0, 0.9));
+  const mid = seg(0.3, 0.3, 1, barrelMat);
+  const ring = seg(0.31, 0.31, 1, new THREE.MeshStandardMaterial({color: 0xffa020, metalness: 0.6, roughness: 0.3, emissive: 0x552800}));
+  const front = seg(0.42, 0.3, 1, barrelMat);
+  const glass = new THREE.Mesh(new THREE.SphereGeometry(0.36, 48, 24), new THREE.MeshStandardMaterial({color: 0x08102a, metalness: 1, roughness: 0.05})); glass.scale.set(1, 1, 0.22); lens.add(glass);
+  const place = (m, z0, h) => { m.scale.y = h; m.position.z = z0 + h / 2; };
+  function setLength(L) {
+    let z = 0; place(base, z, 0.07); z += 0.07;
+    place(focus, z, L * 0.3); z += L * 0.3;
+    place(mid, z, L * 0.12); z += L * 0.12;
+    place(ring, z, 0.02); z += 0.02;
+    const f = Math.max(0.05, L - 0.09 - L * 0.42); place(front, z, f); z += f;
+    glass.position.z = z - 0.01;
+    const white = L > 1.0; barrelMat.color.setHex(white ? 0xe8e8e8 : 0x121214);
+  }
+  const resize = () => { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); };
+  addEventListener('resize', resize); resize();
+  let target = 0.4, cur = 0.4;
+  addEventListener('scroll', () => { const k = Math.min(1, scrollY / (innerHeight * 0.8)); target = 0.4 + k * 1.4; });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t0 = performance.now();
+  function loop(now) {
+    const t = (now - t0) / 1000;
+    if (scrollY < 4) target = 0.4 + (reduce ? 0 : (0.5 - 0.5 * Math.cos(t * 0.9)) * 1.1);
+    cur += (target - cur) * 0.08; setLength(cur);
+    root.rotation.y = -0.6 + (reduce ? 0 : Math.sin(t * 0.4) * 0.35);
+    cam.position.z = 5.4 + cur * 1.2; cam.lookAt(0, 0.6, 0.4 + cur * 0.4);
+    renderer.render(scene, cam);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

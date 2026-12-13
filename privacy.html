@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>プライバシーポリシー — 背景ズーム / Privacy Policy — BackZoom</title>
+<link rel="icon" href="assets/icon.png" />
+<style>
+body{background:#0a0a0b;color:#eee;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.8;margin:0}
+main{max-width:760px;margin:0 auto;padding:48px 22px 80px}
+h1{font-size:28px;margin:0 0 6px}h2{font-size:19px;margin:34px 0 8px;color:#ffb020}
+p,li{color:#c8c8cc}a{color:#ffb020}
+.lang-en{display:none}html[lang=en] .lang-ja{display:none}html[lang=en] .lang-en{display:block}
+button{border:1px solid #333;background:#1a1a1c;color:#eee;border-radius:99px;padding:6px 14px;cursor:pointer;float:right}
+</style>
+</head>
+<body>
+<main>
+<button id="lb" type="button">English</button>
+<div class="lang-ja">
+<h1>プライバシーポリシー</h1>
+<p>背景ズーム（以下「本アプリ」）における利用者情報の取り扱いについて定めます。最終更新日：2026年12月13日</p>
+<h2>写真について</h2>
+<p>本アプリは、利用者が選んだ写真の人物の切り抜き、背景の拡大、AI超解像などの処理を、すべて端末の中で行います。写真を開発者や外部のサーバーへ送ることはありません。</p>
+<p>「おまかせで選ぶ」を使う場合、写真ライブラリの読み取りを求めます。写真の判定は端末の中だけで行い、判定の結果は端末の中にだけ保存します。仕上げた写真の保存には、写真ライブラリへの追加の許可を使います。</p>
+<h2>広告について</h2>
+<p>本アプリは、無料版で保存回数を追加するためのリワード広告に Google AdMob を使います。AdMob は、広告の配信と効果の測定のために、端末の識別子、おおよその位置情報、広告の操作の情報、クラッシュなどの情報を収集することがあります。本アプリはトラッキングの許可（ATT）を求めず、利用者を追跡しません。EU などでは、広告の同意を求める画面を表示します。詳しくは <a href="https://policies.google.com/privacy">Google のプライバシーポリシー</a> をご覧ください。プロ版を購入すると広告は表示されません。</p>
+<h2>アプリ内課金について</h2>
+<p>プロ版の購入は Apple の App Store を通じて行われます。支払いの情報を本アプリや開発者が受け取ることはありません。</p>
+<h2>開発者のほかのアプリの紹介について</h2>
+<p>設定画面の紹介枠は、開発者のウェブサイト（GitHub Pages）から紹介する内容と動画を読み込みます。このとき、通常のウェブ閲覧と同じく、IP アドレスなどが GitHub に送られる場合があります。</p>
+<h2>お問い合わせ</h2>
+<p><a href="mailto:hideto0926@gmail.com">hideto0926@gmail.com</a></p>
+</div>
+<div class="lang-en">
+<h1>Privacy Policy</h1>
+<p>This policy describes how BackZoom ("the App") handles user information. Last updated: December 13, 2026</p>
+<h2>Your photos</h2>
+<p>All processing of the photos you choose — cutting out people, magnifying the background and AI super resolution — happens on your device. Photos are never sent to the developer or to any server.</p>
+<p>Auto Pick asks for permission to read your photo library. Photos are analyzed only on your device, and the results are stored only on your device. Saving finished photos uses the permission to add photos to your library.</p>
+<h2>Advertising</h2>
+<p>The free version uses Google AdMob rewarded ads to add saves. AdMob may collect device identifiers, approximate location, ad interaction data and crash data to serve and measure ads. The App does not request tracking permission (ATT) and does not track you. In regions such as the EU, a consent form for ads is shown. See <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> for details. Ads are not shown after purchasing Pro.</p>
+<h2>In-app purchase</h2>
+<p>Pro is purchased through Apple's App Store. Neither the App nor the developer receives your payment information.</p>
+<h2>Promotion of other apps</h2>
+<p>The promotion area in Settings loads content and videos from the developer's website (GitHub Pages). As with normal web browsing, your IP address may be sent to GitHub.</p>
+<h2>Contact</h2>
+<p><a href="mailto:hideto0926@gmail.com">hideto0926@gmail.com</a></p>
+</div>
+</main>
+<script>
+const q=new URLSearchParams(location.search).get('lang');let l=q||((navigator.language||'ja').startsWith('ja')?'ja':'en');
+const b=document.getElementById('lb');function s(x){l=x;document.documentElement.lang=x;b.textContent=x==='ja'?'English':'日本語'}b.onclick=()=>s(l==='ja'?'en':'ja');s(l);
+</script>
+</body>
+</html>
